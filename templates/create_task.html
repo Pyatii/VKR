@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Создание задания{% endblock %}
+{% block content %}
+<h2>Создание нового задания</h2>
+
+<form method="POST">
+    <div class="mb-3">
+        <label for="title" class="form-label">Название задания</label>
+        <input type="text" class="form-control" id="title" name="title" required>
+    </div>
+    
+    <div class="mb-3">
+        <label for="description" class="form-label">Описание</label>
+        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+    </div>
+    
+    <div class="row mb-3">
+        <div class="col">
+            <label for="language" class="form-label">Язык программирования</label>
+            <select class="form-select" id="language" name="language">
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+            </select>
+        </div>
+        <div class="col">
+            <label for="language_version" class="form-label">Версия</label>
+            <input type="text" class="form-control" id="language_version" name="language_version" value="3.11">
+        </div>
+    </div>
+    
+    <div class="mb-3">
+        <label for="test_type" class="form-label">Тип проверки</label>
+        <select class="form-select" id="test_type" name="test_type">
+            <option value="io">Ввод-вывод</option>
+            <option value="function">Проверка функций</option>
+            <option value="style">Стиль кода</option>
+        </select>
+    </div>
+    
+    <!-- Блок для тестов ввода-вывода -->
+    <div id="io_tests" class="test-config-block">
+        <h4>Тестовые сценарии (ввод → вывод)</h4>
+        <div id="io_test_list">
+            <div class="row mb-2 io-test-row">
+                <div class="col">
+                    <input type="text" class="form-control" name="test_input[]" placeholder="Входные данные">
+                </div>
+                <div class="col">
+                    <input type="text" class="form-control" name="test_output[]" placeholder="Ожидаемый вывод">
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-danger btn-sm remove-test">×</button>
+                </div>
+            </div>
+        </div>
+        <button type="button" id="add_io_test" class="btn btn-secondary btn-sm">+ Добавить тест</button>
+    </div>
+    
+    <!-- Блок для проверки функций -->
+    <div id="function_tests" class="test-config-block" style="display:none;">
+        <div class="mb-3">
+            <label for="function_name" class="form-label">Имя функции</label>
+            <input type="text" class="form-control" id="function_name" name="function_name">
+        </div>
+        <h4>Тестовые случаи</h4>
+        <div id="func_test_list">
+            <div class="row mb-2 func-test-row">
+                <div class="col">
+                    <input type="text" class="form-control" name="test_args[]" placeholder="Аргументы (например, 1,2)">
+                </div>
+                <div class="col">
+                    <input type="text" class="form-control" name="test_expected[]" placeholder="Ожидаемый результат">
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="btn btn-danger btn-sm remove-test">×</button>
+                </div>
+            </div>
+        </div>
+        <button type="button" id="add_func_test" class="btn btn-secondary btn-sm">+ Добавить тест</button>
+    </div>
+    
+    <!-- Блок для проверки стиля -->
+    <div id="style_tests" class="test-config-block" style="display:none;">
+        <h4>Правила проверки стиля</h4>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="lint_rules[]" value="pep8">
+            <label class="form-check-label">PEP8 (Python)</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="lint_rules[]" value="max-line-length">
+            <label class="form-check-label">Максимальная длина строки 120</label>
+        </div>
+    </div>
+    
+    <button type="submit" class="btn btn-primary mt-3">Создать задание</button>
+</form>
+
+<script>
+    // Переключение блоков тестов
+    const testTypeSelect = document.getElementById('test_type');
+    const ioBlock = document.getElementById('io_tests');
+    const funcBlock = document.getElementById('function_tests');
+    const styleBlock = document.getElementById('style_tests');
+    
+    testTypeSelect.addEventListener('change', function() {
+        ioBlock.style.display = 'none';
+        funcBlock.style.display = 'none';
+        styleBlock.style.display = 'none';
+        
+        if (this.value === 'io') ioBlock.style.display = 'block';
+        else if (this.value === 'function') funcBlock.style.display = 'block';
+        else if (this.value === 'style') styleBlock.style.display = 'block';
+    });
+    
+    // Добавление тестов ввода-вывода
+    document.getElementById('add_io_test').addEventListener('click', function() {
+        const container = document.getElementById('io_test_list');
+        const newRow = document.createElement('div');
+        newRow.className = 'row mb-2 io-test-row';
+        newRow.innerHTML = `
+            <div class="col"><input type="text" class="form-control" name="test_input[]" placeholder="Входные данные"></div>
+            <div class="col"><input type="text" class="form-control" name="test_output[]" placeholder="Ожидаемый вывод"></div>
+            <div class="col-auto"><button type="button" class="btn btn-danger btn-sm remove-test">×</button></div>
+        `;
+        container.appendChild(newRow);
+    });
+    
+    // Добавление тестов функций
+    document.getElementById('add_func_test').addEventListener('click', function() {
+        const container = document.getElementById('func_test_list');
+        const newRow = document.createElement('div');
+        newRow.className = 'row mb-2 func-test-row';
+        newRow.innerHTML = `
+            <div class="col"><input type="text" class="form-control" name="test_args[]" placeholder="Аргументы"></div>
+            <div class="col"><input type="text" class="form-control" name="test_expected[]" placeholder="Ожидаемый результат"></div>
+            <div class="col-auto"><button type="button" class="btn btn-danger btn-sm remove-test">×</button></div>
+        `;
+        container.appendChild(newRow);
+    });
+    
+    // Удаление тестов
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-test')) {
+            e.target.closest('.io-test-row, .func-test-row').remove();
+        }
+    });
+</script>
+{% endblock %}
